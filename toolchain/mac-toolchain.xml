@@ -5,6 +5,8 @@
 
 
 <include name="toolchain/gcc-toolchain.xml"/>
+<unset name="USE_PRECOMPILED_HEADERS" if="MAC_UNIVERSAL_BINARY"/>
+
 <setenv name="MACOSX_DEPLOYMENT_TARGET" value="10.9" unless="MACOSX_DEPLOYMENT_TARGET"/>
 <path name="${DEVELOPER_DIR}/usr/bin" />
 <set name="HXCPP_LTO_THIN" value="1" if="HXCPP_OPTIMIZE_LINK_INCREMENTAL"/>
@@ -33,6 +35,16 @@
   <flag value="-DHX_MACOS"/>
   <flag value="-arch" />
   <flag value="${HXCPP_ARCH}"/>
+  <section if="MAC_UNIVERSAL_BINARY">
+    <section if="HXCPP_ARM64">
+      <flag value="-arch" />
+      <flag value="x86_64" />
+    </section>
+    <section unless="HXCPP_ARM64">
+      <flag value="-arch" />
+      <flag value="arm64" />
+    </section>
+  </section>
   <flag value="-DHXCPP_BIG_ENDIAN" if="HXCPP_BIG_ENDIAN"/>
   <flag value="-Wno-parentheses" />
   <flag value="-Wno-null-dereference" if="HXCPP_CLANG"/>
